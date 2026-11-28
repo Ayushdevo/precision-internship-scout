@@ -319,6 +319,8 @@ st.info(
 
 # Compile candidate profile text for dynamic scoring
 combined_profile_text = build_profile_text(candidate_skills, resume_text)
+if not combined_profile_text.strip():
+    st.info("Add your skills or upload a resume to calculate keyword coverage.")
 
 # Wide Primary Action Button
 deploy_button = st.button("Search sample listings", key="btn_deploy_scout")
