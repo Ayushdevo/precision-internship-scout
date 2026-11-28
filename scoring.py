@@ -25,7 +25,9 @@ def compute_dynamic_match(requirements: list, profile_text: str, default_score: 
         return 0, [], requirements
     matched, missing = [], []
     for req in requirements:
-        pattern = r"(?<![\w+#])" + re.escape(normalize("NFC", req).casefold()) + r"(?![\w+#])"
+        pattern = r"(?<![\w+#])" + r"\s+".join(
+            re.escape(part) for part in normalize("NFC", req).casefold().split()
+        ) + r"(?![\w+#])"
         (matched if re.search(pattern, profile_text) else missing).append(req)
     if not requirements:
         return 0, [], []

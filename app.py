@@ -258,7 +258,7 @@ with st.sidebar:
     # Comma-separated text area for core skills
     candidate_skills = st.text_area(
         "Core Skills",
-        value="Python, PyTorch, JAX, Hugging Face Transformers, LLMs, RAG, LangChain, LlamaIndex, vLLM, Vector Databases, Docker, Git",
+        value="",
         height=140,
         key="vault_candidate_skills"
     )
@@ -278,7 +278,8 @@ with st.sidebar:
     
     if resume_file is not None:
         resume_text = extract_resume_text(resume_file)
-        st.markdown(f'<div class="resume-badge">📄 Resume Vault Loaded ({len(resume_text)} chars)</div>', unsafe_allow_html=True)
+        if resume_text:
+            st.markdown(f'<div class="resume-badge">📄 Resume Vault Loaded ({len(resume_text)} chars)</div>', unsafe_allow_html=True)
     elif use_sample and sample_path.exists():
         try:
             with open(sample_path, "r", encoding="utf-8") as f:
@@ -318,6 +319,8 @@ st.info(
 
 # Compile candidate profile text for dynamic scoring
 combined_profile_text = build_profile_text(candidate_skills, resume_text)
+if not combined_profile_text.strip():
+    st.info("Add your skills or upload a resume to calculate keyword coverage.")
 
 # Wide Primary Action Button
 deploy_button = st.button("Search sample listings", key="btn_deploy_scout")
@@ -335,12 +338,17 @@ if st.session_state.get("scout_query") != " ".join(role_keyword.split()).casefol
     st.session_state.pop("scout_jobs", None)
 
 if "scout_jobs" in st.session_state:
-    st.success("Sample search complete. Review the illustrative matches below:")
+    if st.session_state["scout_jobs"]:
+        st.success("Sample search complete. Review the illustrative matches below:")
 
     # 4. RENDER VETTED JOB MATCH CARDS
     # We define the deterministic mock data attributes and ratings as requested by the specification
     # We calculate the scores dynamically based on actual skill match overlaps!
-    jobs_to_assess = st.session_state["scout_jobs"]
+    jobs_to_assess = sorted(
+        st.session_state["scout_jobs"],
+        key=lambda job: compute_dynamic_match(job["requirements"], combined_profile_text)[0],
+        reverse=True,
+    )
     if not jobs_to_assess:
         st.info("No sample listings match this keyword. Try Python, AI, or Research.")
 
