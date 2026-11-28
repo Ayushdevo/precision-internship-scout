@@ -1,12 +1,13 @@
 """Escaped presentation helpers for potentially external job data."""
 from html import escape
 from urllib.parse import urlsplit
+from unicodedata import category
 from scoring import normalize_requirements
 
 
 def safe_careers_url(value: str) -> str | None:
     if not isinstance(value, str) or any(
-        char.isspace() or ord(char) < 32 or ord(char) == 127 or char == "\\"
+        char.isspace() or ord(char) < 32 or ord(char) == 127 or char == "\\" or category(char) == "Cf"
         for char in value
     ):
         return None
