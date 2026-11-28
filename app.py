@@ -258,7 +258,7 @@ with st.sidebar:
     # Comma-separated text area for core skills
     candidate_skills = st.text_area(
         "Core Skills",
-        value="Python, PyTorch, JAX, Hugging Face Transformers, LLMs, RAG, LangChain, LlamaIndex, vLLM, Vector Databases, Docker, Git",
+        value="",
         height=140,
         key="vault_candidate_skills"
     )
