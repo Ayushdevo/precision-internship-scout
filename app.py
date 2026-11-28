@@ -343,7 +343,11 @@ if "scout_jobs" in st.session_state:
     # 4. RENDER VETTED JOB MATCH CARDS
     # We define the deterministic mock data attributes and ratings as requested by the specification
     # We calculate the scores dynamically based on actual skill match overlaps!
-    jobs_to_assess = st.session_state["scout_jobs"]
+    jobs_to_assess = sorted(
+        st.session_state["scout_jobs"],
+        key=lambda job: compute_dynamic_match(job["requirements"], combined_profile_text)[0],
+        reverse=True,
+    )
     if not jobs_to_assess:
         st.info("No sample listings match this keyword. Try Python, AI, or Research.")
 
