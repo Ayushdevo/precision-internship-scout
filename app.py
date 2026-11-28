@@ -338,7 +338,8 @@ if st.session_state.get("scout_query") != " ".join(role_keyword.split()).casefol
     st.session_state.pop("scout_jobs", None)
 
 if "scout_jobs" in st.session_state:
-    st.success("Sample search complete. Review the illustrative matches below:")
+    if st.session_state["scout_jobs"]:
+        st.success("Sample search complete. Review the illustrative matches below:")
 
     # 4. RENDER VETTED JOB MATCH CARDS
     # We define the deterministic mock data attributes and ratings as requested by the specification
