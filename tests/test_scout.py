@@ -150,6 +150,17 @@ def test_csv_export_preserves_provenance_and_escapes_formula_cells():
     assert 'PRIVATE_RESUME_MARKER' not in text
 
 
+def test_demo_listing_cannot_be_exported_as_verified():
+    import csv
+    from io import StringIO
+    from exports import export_matches_csv
+    jobs = fetch_vetted_jobs('Quant')
+    jobs[0]['verified'] = True
+    row = next(csv.DictReader(StringIO(export_matches_csv(jobs, 'Python'))))
+    assert row['source_type'] == 'demo'
+    assert row['verified'] == 'False'
+
+
 def test_first_requirement_label_is_preserved_when_duplicates_differ_in_case():
     from scoring import compute_dynamic_match
     score, matched, missing = compute_dynamic_match(
