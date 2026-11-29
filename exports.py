@@ -10,8 +10,8 @@ def _cell(value):
     value = "" if value is None else str(value)
     # Spreadsheet applications may evaluate formula-like CSV cells.
     probe = value.lstrip()
-    # Unicode format marks (BOM/zero-width controls) can precede formulas.
-    while probe and category(probe[0]) == "Cf":
+    # Spreadsheet importers may discard invisible format and control marks.
+    while probe and category(probe[0]) in {"Cf", "Cc"}:
         probe = probe[1:].lstrip()
     return "'" + value if probe.startswith(("=", "+", "-", "@")) else value
 

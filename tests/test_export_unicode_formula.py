@@ -5,7 +5,7 @@ import pytest
 from exports import export_matches_csv
 
 
-@pytest.mark.parametrize("prefix", ["\ufeff", "\u200b", "\u2060", " \ufeff "])
+@pytest.mark.parametrize("prefix", ["\ufeff", "\u200b", "\u2060", " \ufeff ", "\x00", "\x1b"])
 def test_unicode_prefix_does_not_bypass_formula_escape(prefix):
     job = {
         "company": prefix + "=1+1",
