@@ -62,9 +62,10 @@ def fetch_vetted_jobs(role_keyword: str) -> list:
     filtered_jobs = []
     
     for job in mock_jobs:
-        # Check if the keyword matches the title, company, or any of the requirements
+        # Search the same listing fields that are shown in the result card.
         if (keyword_lower in " ".join(job["title"].split()).casefold() or 
             keyword_lower in " ".join(job["company"].split()).casefold() or 
+            keyword_lower in " ".join(job["location"].split()).casefold() or
             any(keyword_lower in " ".join(req.split()).casefold() for req in job["requirements"])):
             filtered_jobs.append(job)
             

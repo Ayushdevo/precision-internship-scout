@@ -11,6 +11,12 @@ def test_search_trims_keywords_and_preserves_empty_results():
     assert fetch_vetted_jobs('unobtainium') == []
 
 
+def test_search_matches_displayed_location():
+    matches = fetch_vetted_jobs('London')
+    assert len(matches) == 1
+    assert matches[0]['company'] == 'Google DeepMind'
+
+
 def test_search_results_do_not_share_mutable_requirement_lists():
     first = fetch_vetted_jobs('')
     first[0]['requirements'].append('Mutation')
