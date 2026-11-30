@@ -1,3 +1,10 @@
+from unicodedata import normalize
+
+
+def normalize_query(value: str) -> str:
+    return " ".join(normalize("NFKC", value).split()).casefold()
+
+
 def fetch_vetted_jobs(role_keyword: str) -> list:
     """Search illustrative sample listings, not verified current openings.
 
@@ -58,15 +65,15 @@ def fetch_vetted_jobs(role_keyword: str) -> list:
         return mock_jobs
         
     # Normalize internal whitespace as well as case for pasted search phrases.
-    keyword_lower = " ".join(role_keyword.split()).casefold()
+    keyword_lower = normalize_query(role_keyword)
     filtered_jobs = []
     
     for job in mock_jobs:
         # Search the same listing fields that are shown in the result card.
-        if (keyword_lower in " ".join(job["title"].split()).casefold() or 
-            keyword_lower in " ".join(job["company"].split()).casefold() or 
-            keyword_lower in " ".join(job["location"].split()).casefold() or
-            any(keyword_lower in " ".join(req.split()).casefold() for req in job["requirements"])):
+        if (keyword_lower in normalize_query(job["title"]) or 
+            keyword_lower in normalize_query(job["company"]) or 
+            keyword_lower in normalize_query(job["location"]) or
+            any(keyword_lower in normalize_query(req) for req in job["requirements"])):
             filtered_jobs.append(job)
             
     # An empty match set is a valid search result.

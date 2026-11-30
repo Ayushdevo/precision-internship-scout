@@ -2,7 +2,7 @@ import streamlit as st
 from pathlib import Path
 from dotenv import load_dotenv
 
-from jobs import fetch_vetted_jobs
+from jobs import fetch_vetted_jobs, normalize_query
 from exports import export_matches_csv
 from rendering import render_job_card, safe_careers_url
 
@@ -329,9 +329,9 @@ if deploy_button:
         status.update(label="Sample search complete", state="complete", expanded=False)
 
     st.session_state["scout_jobs"] = vetted_listings
-    st.session_state["scout_query"] = " ".join(role_keyword.split()).casefold()
+    st.session_state["scout_query"] = normalize_query(role_keyword)
 
-if st.session_state.get("scout_query") != " ".join(role_keyword.split()).casefold():
+if st.session_state.get("scout_query") != normalize_query(role_keyword):
     st.session_state.pop("scout_jobs", None)
 
 if "scout_jobs" in st.session_state:
