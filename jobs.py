@@ -60,21 +60,15 @@ def fetch_vetted_jobs(role_keyword: str) -> list:
     for job in mock_jobs:
         job["source_type"] = "demo"
         job["verified"] = False
-    # Filter based on search criteria
-    if not role_keyword or role_keyword.strip() == "":
+    if not role_keyword:
         return mock_jobs
-        
-    # Normalize internal whitespace as well as case for pasted search phrases.
-    keyword_lower = normalize_query(role_keyword)
+
+    terms = normalize_query(role_keyword).split()
     filtered_jobs = []
-    
     for job in mock_jobs:
-        # Search the same listing fields that are shown in the result card.
-        if (keyword_lower in normalize_query(job["title"]) or 
-            keyword_lower in normalize_query(job["company"]) or 
-            keyword_lower in normalize_query(job["location"]) or
-            any(keyword_lower in normalize_query(req) for req in job["requirements"])):
+        fields = [job["title"], job["company"], job["location"], *job["requirements"]]
+        searchable = [normalize_query(value) for value in fields]
+        if all(any(term in value for value in searchable) for term in terms):
             filtered_jobs.append(job)
-            
-    # An empty match set is a valid search result.
+
     return filtered_jobs
