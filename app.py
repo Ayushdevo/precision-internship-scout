@@ -274,20 +274,19 @@ with st.sidebar:
     # Look for local sample_resume.txt as a fallback to auto-populate the local vault
     sample_path = Path(__file__).with_name("sample_resume.txt")
     use_sample = st.checkbox("Use bundled demo resume", value=False, key="use_sample_resume")
-    auto_loaded = False
     
     if resume_file is not None:
         resume_text = extract_resume_text(resume_file)
         if resume_text:
             st.markdown(f'<div class="resume-badge">📄 Resume Vault Loaded ({len(resume_text)} chars)</div>', unsafe_allow_html=True)
-    elif use_sample and sample_path.exists():
+    elif use_sample:
         try:
-            with open(sample_path, "r", encoding="utf-8") as f:
-                resume_text = f.read()
-                auto_loaded = True
-            st.markdown(f'<div class="resume-badge" style="background-color: rgba(99,102,241,0.15); color: #818cf8; border-color: rgba(99,102,241,0.3);">📄 Demo Resume ({len(resume_text)} chars)</div>', unsafe_allow_html=True)
-        except Exception:
-            pass
+            with sample_path.open("rb") as sample:
+                resume_text = extract_resume_text(sample)
+        except OSError:
+            st.sidebar.error("Unable to open the bundled demo resume.")
+        if resume_text:
+            st.markdown(f'<div class="resume-badge">📄 Demo Resume ({len(resume_text)} chars)</div>', unsafe_allow_html=True)
     
     st.markdown("---")
     st.markdown(
