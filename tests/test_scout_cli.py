@@ -34,3 +34,12 @@ def test_coverage_filter_rejects_out_of_range_values(capsys):
     with pytest.raises(SystemExit, match="2"):
         main(["--min-coverage", "101"])
     assert "between 0 and 100" in capsys.readouterr().err
+
+
+def test_offline_scout_can_score_local_resume_without_exporting_text(tmp_path, capsys):
+    path = tmp_path / "resume.txt"
+    path.write_text("Python and SECRET_RESUME_PARAGRAPH", encoding="utf-8")
+    main(["--query", "Quant", "--resume", str(path)])
+    output = capsys.readouterr().out
+    assert "SECRET_RESUME_PARAGRAPH" not in output
+    assert next(csv.DictReader(StringIO(output)))["keyword_coverage_percent"] == "17"

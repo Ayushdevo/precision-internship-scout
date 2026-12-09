@@ -50,3 +50,5 @@ python scout_cli.py --query Quant --skills "Python, PyTorch" > results.csv
 The CSV contains illustrative sample listings, not confirmed job openings. It shows keyword coverage and its supporting requirement labels, not a hiring prediction or the supplied skills text.
 
 Use `--min-coverage 30` to show only samples with at least 30% keyword overlap.
+
+Use `--resume ./resume.txt` or a text-based PDF to add local evidence. Do not pass private résumé content as a shell argument. Neither résumé nor skill text is exported.
