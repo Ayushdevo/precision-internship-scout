@@ -40,3 +40,11 @@ runs them on Python 3.11 and 3.12. Sample resumes are opt-in. Uploads accept UTF
 or text-based PDF up to 2 MB; scanned PDFs need OCR before uploading. Search results
 persist while editing a profile and clear when the search keyword changes. CSV exports
 include listing provenance and matched requirements, but exclude uploaded resume text.
+
+### Offline CSV demo
+
+```sh
+python scout_cli.py --query Quant --skills "Python, PyTorch" > results.csv
+```
+
+The CSV contains illustrative sample listings, not confirmed job openings. It shows keyword coverage and its supporting requirement labels, not a hiring prediction or the supplied skills text.
