@@ -20,3 +20,17 @@ def test_offline_csv_preserves_header_for_an_empty_search(capsys):
     reader = csv.DictReader(StringIO(capsys.readouterr().out))
     assert list(reader) == []
     assert "company" in reader.fieldnames
+
+
+def test_coverage_filter_includes_exact_boundary(capsys):
+    main(["--query", "Quant", "--skills", "Python", "--min-coverage", "17"])
+    assert len(list(csv.DictReader(StringIO(capsys.readouterr().out)))) == 1
+    main(["--query", "Quant", "--skills", "Python", "--min-coverage", "18"])
+    assert not list(csv.DictReader(StringIO(capsys.readouterr().out)))
+
+
+def test_coverage_filter_rejects_out_of_range_values(capsys):
+    import pytest
+    with pytest.raises(SystemExit, match="2"):
+        main(["--min-coverage", "101"])
+    assert "between 0 and 100" in capsys.readouterr().err
