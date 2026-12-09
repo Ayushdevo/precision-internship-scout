@@ -10,3 +10,10 @@ def test_missing_fields_are_empty_not_literal_none():
 
 def test_provided_evidence_survives_missing_other_field():
     assert compute_dynamic_match(["Python"], build_profile_text(None, "Python"))[0] == 100
+
+
+def test_multiword_requirement_cannot_straddle_profile_fields():
+    profile = build_profile_text("Python and machine", "learning and SQL")
+    assert compute_dynamic_match(["Machine learning", "Python", "SQL"], profile)[1:] == (
+        ["Python", "SQL"], ["Machine learning"],
+    )

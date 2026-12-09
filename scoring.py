@@ -34,4 +34,6 @@ def compute_dynamic_match(requirements: list, profile_text: str, default_score: 
 
 def build_profile_text(skills: str, resume: str) -> str:
     """Only supplied skill evidence and resume text participate in scoring."""
-    return f"{skills or ''}\n{resume or ''}"
+    sources = [source for source in (skills, resume) if source]
+    # A phrase should never be assembled from two different evidence fields.
+    return "\n|\n".join(sources)
