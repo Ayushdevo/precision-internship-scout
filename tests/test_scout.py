@@ -184,3 +184,14 @@ def test_careers_url_rejects_invalid_ports():
     assert safe_careers_url('https://jobs.example.com:443/careers') == (
         'https://jobs.example.com:443/careers'
     )
+
+
+def test_dashboard_reranks_existing_results_when_skills_change():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_file('../app.py').run()
+    app.text_area(key="vault_candidate_skills").set_value("C++, Time-series forecasting, Stochastic calculus")
+    app.button(key="btn_deploy_scout").click().run()
+    cards = lambda: [entry.value for entry in app.markdown if '<h3 class="job-card-title">' in entry.value]
+    assert "QuantLabs" in cards()[0]
+    app.text_area(key="vault_candidate_skills").set_value("Docker, RAG, vLLM, LangChain").run()
+    assert "TechScale AI" in cards()[0]

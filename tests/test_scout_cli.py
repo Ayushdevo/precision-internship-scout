@@ -43,3 +43,10 @@ def test_offline_scout_can_score_local_resume_without_exporting_text(tmp_path, c
     output = capsys.readouterr().out
     assert "SECRET_RESUME_PARAGRAPH" not in output
     assert next(csv.DictReader(StringIO(output)))["keyword_coverage_percent"] == "17"
+
+
+def test_csv_ranks_by_profile_coverage_and_keeps_source_order_for_ties(capsys):
+    main(["--query", "AI", "--skills", "Docker, RAG, vLLM, LangChain"])
+    rows = list(csv.DictReader(StringIO(capsys.readouterr().out)))
+    assert [row["company"] for row in rows] == ["TechScale AI", "Google DeepMind", "QuantLabs"]
+    assert [row["keyword_coverage_percent"] for row in rows] == ["57", "0", "0"]

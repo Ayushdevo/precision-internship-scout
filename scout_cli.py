@@ -6,7 +6,7 @@ from pathlib import Path
 from exports import export_matches_csv
 from jobs import fetch_vetted_jobs
 from resume import extract_resume_text
-from scoring import build_profile_text, compute_dynamic_match
+from scoring import build_profile_text
 
 
 def main(argv=None):
@@ -27,9 +27,7 @@ def main(argv=None):
             parser.error(str(exc))
     profile = build_profile_text(args.skills, resume_text)
     jobs = fetch_vetted_jobs(args.query)
-    if args.min_coverage:
-        jobs = [job for job in jobs if compute_dynamic_match(job["requirements"], profile)[0] >= args.min_coverage]
-    sys.stdout.write(export_matches_csv(jobs, profile))
+    sys.stdout.write(export_matches_csv(jobs, profile, min_coverage=args.min_coverage))
     return 0
 
 

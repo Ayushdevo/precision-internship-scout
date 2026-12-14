@@ -3,7 +3,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from jobs import fetch_vetted_jobs, normalize_query
-from exports import export_matches_csv
+from exports import export_assessments_csv
 from rendering import render_job_card, safe_careers_url
 
 # Load environment variables
@@ -227,7 +227,7 @@ def extract_resume_text(uploaded_file) -> str:
         st.sidebar.error(str(exc))
         return ""
 
-from scoring import compute_dynamic_match, build_profile_text
+from scoring import build_profile_text, rank_matches
 
 # 1. FIXED SIDEBAR - Candidate Profile (Secure Local Data Vault)
 with st.sidebar:
@@ -340,32 +340,22 @@ if "scout_jobs" in st.session_state:
     # 4. RENDER VETTED JOB MATCH CARDS
     # We define the deterministic mock data attributes and ratings as requested by the specification
     # We calculate the scores dynamically based on actual skill match overlaps!
-    jobs_to_assess = st.session_state["scout_jobs"]
-    if not jobs_to_assess:
+    assessments = rank_matches(st.session_state["scout_jobs"], combined_profile_text)
+    if not assessments:
         st.info("No sample listings match this keyword. Try Python, AI, or Research.")
 
-    if jobs_to_assess:
+    if assessments:
         st.download_button(
-            "Download sample matches CSV", export_matches_csv(jobs_to_assess, combined_profile_text),
+            "Download sample matches CSV", export_assessments_csv(assessments),
             file_name="sample_job_matches.csv", mime="text/csv", key="download_matches",
         )
 
     # Render clean stacked containers
-    for job in jobs_to_assess:
-        # Dynamically compute the score & match lists
-        score, matched_reqs, missing_reqs = compute_dynamic_match(job["requirements"], combined_profile_text, 0)
-        
-        # Classify badge colors and warnings based on calculated score
-        if score >= 90:
-            badge_class = "match-tag-success"
-            severity = "success"
-        elif score >= 75:
-            badge_class = "match-tag-info"
-            severity = "info"
-        else:
-            badge_class = "match-tag-warning"
-            severity = "warning"
-            
+    for result in assessments:
+        job, score = result.job, result.score
+        matched_reqs, missing_reqs = result.matched, result.missing
+        severity = "success" if score >= 90 else "info" if score >= 75 else "warning"
+
         with st.container():
             st.markdown(render_job_card(job, score, matched_reqs), unsafe_allow_html=True)
 

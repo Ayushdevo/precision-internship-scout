@@ -1,5 +1,6 @@
 """Deterministic keyword coverage, not a hiring prediction."""
 import re
+from dataclasses import dataclass
 from unicodedata import normalize
 
 
@@ -37,3 +38,21 @@ def build_profile_text(skills: str, resume: str) -> str:
     sources = [source for source in (skills, resume) if source]
     # A phrase should never be assembled from two different evidence fields.
     return "\n|\n".join(sources)
+
+
+@dataclass(frozen=True)
+class JobAssessment:
+    job: dict
+    score: int
+    matched: list[str]
+    missing: list[str]
+
+
+def rank_matches(jobs: list[dict], profile_text: str, *, min_coverage: int = 0) -> list[JobAssessment]:
+    """Rank by the same rounded score users see, preserving source order for ties."""
+    assessments = []
+    for job in jobs:
+        score, matched, missing = compute_dynamic_match(job["requirements"], profile_text)
+        if score >= min_coverage:
+            assessments.append(JobAssessment(job, score, matched, missing))
+    return sorted(assessments, key=lambda result: -result.score)

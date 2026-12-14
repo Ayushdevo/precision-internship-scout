@@ -39,7 +39,7 @@ escaped card rendering, CSV exports, and Streamlit search/rerun behavior. GitHub
 runs them on Python 3.11 and 3.12. Sample resumes are opt-in. Uploads accept UTF-8 TXT
 or text-based PDF up to 2 MB; scanned PDFs need OCR before uploading. Search results
 persist while editing a profile and clear when the search keyword changes. CSV exports
-include listing provenance and matched requirements, but exclude uploaded resume text.
+include listing provenance and matched requirements, but exclude uploaded resume text. Both the dashboard and CSV show the highest keyword coverage first, preserving sample order when scores tie.
 
 ### Offline CSV demo
 
