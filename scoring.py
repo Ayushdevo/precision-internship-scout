@@ -12,7 +12,7 @@ def normalize_requirements(requirements: list) -> list[str]:
         if not isinstance(requirement, str):
             continue
         label = " ".join(requirement.split())
-        key = normalize("NFC", label).casefold()
+        key = normalize("NFKC", label).casefold()
         if label and key not in seen:
             seen.add(key)
             unique_requirements.append(label)
@@ -21,12 +21,12 @@ def normalize_requirements(requirements: list) -> list[str]:
 
 def compute_dynamic_match(requirements: list, profile_text: str, default_score: int = 0) -> tuple:
     requirements = normalize_requirements(requirements)
-    profile_text = re.sub(r"\s+", " ", normalize("NFC", profile_text)).casefold()
+    profile_text = re.sub(r"\s+", " ", normalize("NFKC", profile_text)).casefold()
     if not profile_text.strip():
         return 0, [], requirements
     matched, missing = [], []
     for req in requirements:
-        pattern = r"(?<![\w+#])" + re.escape(normalize("NFC", req).casefold()) + r"(?![\w+#])"
+        pattern = r"(?<![\w+#])" + re.escape(normalize("NFKC", req).casefold()) + r"(?![\w+#])"
         (matched if re.search(pattern, profile_text) else missing).append(req)
     if not requirements:
         return 0, [], []
@@ -56,3 +56,4 @@ def rank_matches(jobs: list[dict], profile_text: str, *, min_coverage: int = 0) 
         if score >= min_coverage:
             assessments.append(JobAssessment(job, score, matched, missing))
     return sorted(assessments, key=lambda result: -result.score)
+
