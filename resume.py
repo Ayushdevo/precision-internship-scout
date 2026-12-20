@@ -45,6 +45,8 @@ def extract_resume_text(uploaded_file) -> str:
         text_length = 0
         for page in reader.pages:
             chunk = page.extract_text() or ""
+            if "\x00" in chunk:
+                raise ValueError("Extracted PDF resume contains NUL bytes")
             text_length += len(chunk) + bool(chunks)
             if text_length > MAX_TEXT_CHARS:
                 raise ValueError("Extracted resume text exceeds 100,000 characters")
