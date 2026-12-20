@@ -50,6 +50,8 @@ class JobAssessment:
 
 def rank_matches(jobs: list[dict], profile_text: str, *, min_coverage: int = 0) -> list[JobAssessment]:
     """Rank by the same rounded score users see, preserving source order for ties."""
+    if isinstance(min_coverage, bool) or not isinstance(min_coverage, int) or not 0 <= min_coverage <= 100:
+        raise ValueError("min_coverage must be an integer from 0 to 100")
     assessments = []
     for job in jobs:
         score, matched, missing = compute_dynamic_match(job["requirements"], profile_text)
