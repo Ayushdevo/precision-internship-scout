@@ -9,7 +9,10 @@ MAX_TEXT_CHARS = 100_000
 def extract_resume_text(uploaded_file) -> str:
     if uploaded_file is None:
         return ""
-    extension = Path(uploaded_file.name).suffix.casefold()
+    name = getattr(uploaded_file, "name", None)
+    if not isinstance(name, (str, Path)):
+        raise ValueError("Resume upload must have a filename")
+    extension = Path(name).suffix.casefold()
     if extension not in {".txt", ".pdf"}:
         raise ValueError("Upload a TXT or PDF resume")
     position = uploaded_file.tell()
@@ -18,6 +21,8 @@ def extract_resume_text(uploaded_file) -> str:
         data = uploaded_file.read(MAX_UPLOAD_BYTES + 1)
     finally:
         uploaded_file.seek(position)
+    if not isinstance(data, bytes):
+        raise ValueError("Resume upload must be a binary stream")
     if not data:
         raise ValueError("Resume file is empty")
     if len(data) > MAX_UPLOAD_BYTES:
