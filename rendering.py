@@ -15,6 +15,9 @@ def safe_careers_url(value: str) -> str | None:
         parsed = urlsplit(value)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None or parsed.password is not None:
             return None
+        # A browser may interpret percent-encoded authority characters differently.
+        if "%" in parsed.netloc or parsed.netloc.endswith(":"):
+            return None
         # urlsplit is permissive: accessing .port validates nonnumeric/out-of-range ports.
         _ = parsed.port
         return value
