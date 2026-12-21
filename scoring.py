@@ -15,7 +15,7 @@ def normalize_requirements(requirements: list) -> list[str]:
         if not isinstance(requirement, str):
             continue
         label = " ".join(requirement.split())
-        key = normalize("NFKC", label).casefold()
+        key = " ".join(normalize("NFKC", label).casefold().split())
         if label and key not in seen:
             seen.add(key)
             unique_requirements.append(label)
@@ -29,7 +29,7 @@ def compute_dynamic_match(requirements: list, profile_text: str, default_score: 
         return 0, [], requirements
     matched, missing = [], []
     for req in requirements:
-        pattern = r"(?<![\w+#])" + re.escape(normalize("NFKC", req).casefold()) + r"(?![\w+#])"
+        pattern = r"(?<![\w+#])" + re.escape(" ".join(normalize("NFKC", req).casefold().split())) + r"(?![\w+#])"
         (matched if re.search(pattern, profile_text) else missing).append(req)
     if not requirements:
         return 0, [], []
