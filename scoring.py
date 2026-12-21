@@ -1,11 +1,14 @@
 """Deterministic keyword coverage, not a hiring prediction."""
 import re
 from dataclasses import dataclass
+from collections.abc import Sequence
 from unicodedata import normalize
 
 
 def normalize_requirements(requirements: list) -> list[str]:
     """Preserve the first nonempty label, ignoring case/spacing duplicates."""
+    if isinstance(requirements, (str, bytes)) or not isinstance(requirements, Sequence):
+        raise ValueError("Job requirements must be a sequence of labels")
     unique_requirements = []
     seen = set()
     for requirement in requirements:
