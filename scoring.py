@@ -24,6 +24,8 @@ def normalize_requirements(requirements: list) -> list[str]:
 
 def compute_dynamic_match(requirements: list, profile_text: str, default_score: int = 0) -> tuple:
     requirements = normalize_requirements(requirements)
+    if not isinstance(profile_text, str):
+        raise ValueError("Profile evidence must be text")
     profile_text = re.sub(r"\s+", " ", normalize("NFKC", profile_text)).casefold()
     if not profile_text.strip():
         return 0, [], requirements
@@ -38,6 +40,8 @@ def compute_dynamic_match(requirements: list, profile_text: str, default_score: 
 
 def build_profile_text(skills: str, resume: str) -> str:
     """Only supplied skill evidence and resume text participate in scoring."""
+    if not all(isinstance(source, str) for source in (skills, resume)):
+        raise ValueError("Skills and resume evidence must be text")
     sources = [source for source in (skills, resume) if source]
     # A phrase should never be assembled from two different evidence fields.
     return "\n|\n".join(sources)
