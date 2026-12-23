@@ -15,12 +15,20 @@ def extract_resume_text(uploaded_file) -> str:
     extension = Path(name).suffix.casefold()
     if extension not in {".txt", ".pdf"}:
         raise ValueError("Upload a TXT or PDF resume")
-    position = uploaded_file.tell()
+    try:
+        position = uploaded_file.tell()
+    except (AttributeError, OSError, ValueError) as exc:
+        raise ValueError("Resume upload must be a readable, seekable binary stream") from exc
     try:
         uploaded_file.seek(0)
         data = uploaded_file.read(MAX_UPLOAD_BYTES + 1)
+    except (AttributeError, OSError, ValueError) as exc:
+        raise ValueError("Unable to read resume upload") from exc
     finally:
-        uploaded_file.seek(position)
+        try:
+            uploaded_file.seek(position)
+        except (AttributeError, OSError, ValueError) as exc:
+            raise ValueError("Unable to restore resume upload position") from exc
     if not isinstance(data, bytes):
         raise ValueError("Resume upload must be a binary stream")
     if not data:
