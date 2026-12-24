@@ -66,3 +66,18 @@ def rank_matches(jobs: list[dict], profile_text: str, *, min_coverage: int = 0) 
             assessments.append(JobAssessment(job, score, matched, missing))
     return sorted(assessments, key=lambda result: -result.score)
 
+
+def summarize_requirement_gaps(assessments: list[JobAssessment]) -> dict:
+    """Count listing-level unverified requirements; not a hiring prediction."""
+    counts = {}
+    for assessment in assessments:
+        for label in normalize_requirements(assessment.missing):
+            key = " ".join(normalize("NFKC", label).casefold().split())
+            entry = counts.setdefault(key, {"requirement": label, "listings": 0})
+            entry["listings"] += 1
+    return {
+        "listings_assessed": len(assessments),
+        "unverified_requirements": sorted(counts.values(), key=lambda entry: (-entry["listings"], entry["requirement"].casefold())),
+        "note": "Keyword evidence only; unverified requirements do not imply absent skills.",
+    }
+
