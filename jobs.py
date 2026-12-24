@@ -7,6 +7,19 @@ from rendering import safe_careers_url
 MAX_LISTING_BYTES = 2 * 1024 * 1024
 
 
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Listing JSON contains a duplicate object field")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError("Listing JSON contains a nonfinite number")
+
+
 def load_local_jobs(path: Path) -> list[dict]:
     """Read bounded, user-provided listings; no claim of live verification."""
     with Path(path).open("rb") as stream:
@@ -14,9 +27,18 @@ def load_local_jobs(path: Path) -> list[dict]:
     if len(raw) > MAX_LISTING_BYTES:
         raise ValueError("Listing file exceeds 2 MiB")
     try:
-        records = json.loads(raw)
-    except (ValueError, UnicodeError) as exc:
-        raise ValueError("Listing file must contain valid JSON") from exc
+        records = json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_reject_constant)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise ValueError("Listing file must contain valid, unambiguous JSON") from exc
+    stack = [(records, 0)]
+    while stack:
+        value, depth = stack.pop()
+        if depth > 20:
+            raise ValueError("Listing file must contain valid, unambiguous JSON (nesting limit exceeded)")
+        if isinstance(value, dict):
+            stack.extend((item, depth + 1) for item in value.values())
+        elif isinstance(value, list):
+            stack.extend((item, depth + 1) for item in value)
     if not isinstance(records, list):
         raise ValueError("Listing JSON must contain an array")
     jobs = []
