@@ -38,7 +38,7 @@ def main(argv=None):
         summary = summarize_requirement_gaps(rank_matches(jobs, profile, min_coverage=args.min_coverage))
         summary["source_type"] = "local" if args.jobs_json is not None else "demo"
         summary["verified"] = False
-        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
     else:
         sys.stdout.write(export_matches_csv(jobs, profile, min_coverage=args.min_coverage))
     return 0
